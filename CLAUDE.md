@@ -1,0 +1,38 @@
+# ORMs comparison
+
+Goal: compare 3 ORMs on the same domain model and database: **Entity Framework**, **Dapper** and an **in-house implementation**.
+
+## Architecture
+
+- **Frontend**: React web application.
+- **Backend**: C# REST API with access to the domain model and all 3 ORMs (the ORM is selectable per request/endpoint).
+- **Database**: MSSQL (SQL Server 2022 Developer).
+- **Runtime**: frontend, backend and database all run in Docker, orchestrated by docker compose.
+
+## Decisions
+
+- **EF migrations are the source of truth for the schema.** Dapper and the in-house ORM follow the schema; they never change it.
+- Schema changes run as `orms_admin`, ideally from a one-shot `migrator` container. The API connects as `orms_app`.
+
+## Database setup
+
+Defined in `docker-compose.yml`, with init scripts in `db/init/`.
+
+- `mssql`: SQL Server container. Data is bind-mounted to `./.data/mssql` (git-ignored, hidden folder).
+- `mssql-init`: one-shot container that runs `db/init/*.sql` and exits. Scripts must stay idempotent, because the data survives restarts. It only creates the database, logins and users, not tables.
+- Users:
+  - `orms_admin`: `db_owner` of the app database only (DDL and data). Cannot create databases.
+  - `orms_app`: data operations only (`db_datareader`, `db_datawriter`, `EXECUTE`), no DDL.
+- Config comes from `.env` (git-ignored). Copy `.env.example` to `.env` and set the passwords.
+- Connection string (host): `Server=localhost,1433;Database=OrmsDb;User Id=orms_app;Password=...;TrustServerCertificate=True`. Inside compose, use host `mssql`.
+- On Apple Silicon the image runs under emulation (`platform: linux/amd64`).
+
+## Testing
+
+- Tests include benchmarks, run against a real database through Testcontainers.
+- Integration tests should check that all 3 ORMs produce the same results for the same operations.
+
+## Conventions
+
+- Keep secrets out of git: only `.env.example` is committed.
+- Commit only when asked.
