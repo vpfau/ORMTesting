@@ -32,7 +32,8 @@ FROM GENERATE_SERIES(1, @Customers);
 SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS n INTO #c FROM dbo.Customers;
 SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS n INTO #p FROM dbo.Products;
 
--- The customer of each order is picked by a hash of the order number (CHECKSUM is deterministic).
+-- The customer of each order is picked by an MD5 hash of the order number (deterministic).
+-- (CHECKSUM is no good here: for an int it returns the int itself.)
 -- The spread looks random: roughly 22% of customers have no order, most have 1-2, a few have 4-5.
 -- (x % N + N) % N keeps the negative hash values in range 0..N-1; ABS() would overflow on the minimum int.
 -- Status cycles through all 4 values, dates go back one order per 37 minutes from 2026-12-01.
@@ -41,7 +42,7 @@ SELECT c.Id,
        DATEADD(MINUTE, -s.value * 37, '2026-12-01T00:00:00'),
        s.value % 4
 FROM GENERATE_SERIES(1, @Orders) AS s
-JOIN #c AS c ON c.n = (CHECKSUM(s.value) % @Customers + @Customers) % @Customers + 1;
+JOIN #c AS c ON c.n = (CONVERT(int, SUBSTRING(HASHBYTES('MD5', CONVERT(binary(4), s.value)), 1, 4)) % @Customers + @Customers) % @Customers + 1;
 
 -- 1, 2 or 3 items per order, each with a different product.
 INSERT dbo.OrderItems (OrderId, ProductId, Quantity)
