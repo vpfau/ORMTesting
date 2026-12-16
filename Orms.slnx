@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Orms.Abstractions/Orms.Abstractions.csproj" />
     <Project Path="src/Orms.Dapper/Orms.Dapper.csproj" />
     <Project Path="src/Orms.Domain/Orms.Domain.csproj" />
     <Project Path="src/Orms.Ef/Orms.Ef.csproj" />

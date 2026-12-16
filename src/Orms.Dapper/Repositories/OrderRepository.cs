@@ -1,10 +1,11 @@
 using Dapper;
+using Orms.Abstractions;
 using Microsoft.Data.SqlClient;
 using Orms.Domain.Entities;
 
-namespace Orms.Dapper;
+namespace Orms.Dapper.Repositories;
 
-public class OrderRepository(string connectionString)
+public class OrderRepository(string connectionString) : IRepository<Order>
 {
     public async Task<Order?> GetByIdAsync(int id)
     {
