@@ -4,17 +4,16 @@ using Orms.Domain.Entities;
 
 namespace Orms.Ef.Repositories;
 
-// AsNoTracking is intentionally not decided yet: see the open question before the benchmarks.
 public class OrderRepository(OrmsDbContext context) : IRepository<Order>
 {
     public Task<Order?> GetByIdAsync(int id)
-        => context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        => context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
 
     public Task<List<Order>> GetAllAsync()
-        => context.Orders.OrderBy(o => o.Id).ToListAsync();
+        => context.Orders.AsNoTracking().OrderBy(o => o.Id).ToListAsync();
 
     public Task<List<Order>> GetAllAsync(int skip, int take)
-        => context.Orders.OrderBy(o => o.Id).Skip(skip).Take(take).ToListAsync();
+        => context.Orders.AsNoTracking().OrderBy(o => o.Id).Skip(skip).Take(take).ToListAsync();
 
     public async Task CreateAsync(Order order)
     {
