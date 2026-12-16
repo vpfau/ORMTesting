@@ -36,3 +36,4 @@ Defined in `docker-compose.yml`, with init scripts in `db/init/`.
 
 - Keep secrets out of git: only `.env.example` is committed.
 - Commit only when asked.
+- One interface or class per file, named after the type. Exception: an interface and its base class implementation may share a file.

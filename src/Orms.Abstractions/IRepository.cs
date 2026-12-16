@@ -1,5 +1,3 @@
-using Orms.Domain.Entities;
-
 namespace Orms.Abstractions;
 
 public interface IRepository<T>
@@ -10,9 +8,4 @@ public interface IRepository<T>
     Task CreateAsync(T entity);
     Task<bool> UpdateAsync(T entity);
     Task<bool> DeleteAsync(int id);
-}
-
-public interface ICustomerRepository : IRepository<Customer>
-{
-    Task<Customer?> GetWithOrdersAsync(int id);
 }
