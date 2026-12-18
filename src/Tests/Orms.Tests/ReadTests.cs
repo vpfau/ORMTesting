@@ -1,3 +1,4 @@
+using Shouldly;
 using Xunit;
 
 namespace Orms.Tests;
@@ -14,10 +15,27 @@ public class ReadTests(DatabaseFixture database)
     {
         var repositories = Repositories(orm);
 
-        Assert.Equal(10_000, (await repositories.Customers.GetAllAsync()).Count);
-        Assert.Equal(25, (await repositories.Products.GetAllAsync()).Count);
-        Assert.Equal(15_000, (await repositories.Orders.GetAllAsync()).Count);
-        Assert.Equal(30_000, (await repositories.OrderItems.GetAllAsync()).Count);
+        (await repositories.Customers.GetAllAsync()).Count.ShouldBe(10_000);
+        (await repositories.Products.GetAllAsync()).Count.ShouldBe(25);
+        (await repositories.Orders.GetAllAsync()).Count.ShouldBe(15_000);
+        (await repositories.OrderItems.GetAllAsync()).Count.ShouldBe(30_000);
+    }
+
+    [Theory, MemberData(nameof(Orms))]
+    public async Task GetAll_ReturnsKnownSeedRows(string orm)
+    {
+        var repositories = Repositories(orm);
+
+        var customers = await repositories.Customers.GetAllAsync();
+        customers[0].Name.ShouldBe("Customer 1");
+        customers[0].Email.ShouldBe("customer1@example.com");
+        customers[9999].Name.ShouldBe("Customer 10000");
+
+        var products = await repositories.Products.GetAllAsync();
+        products[0].Name.ShouldBe("Product 01");
+        products[0].Description.ShouldBe("Description of product 1");
+        products[0].Price.ShouldBe(42.13m);
+        products[2].Description.ShouldBeNull();   // every third product has no description
     }
 
     [Theory, MemberData(nameof(Orms))]
@@ -26,16 +44,16 @@ public class ReadTests(DatabaseFixture database)
         var repositories = Repositories(orm);
 
         var customers = await repositories.Customers.GetAllAsync();
-        EntityAssert.SameRow(customers[1234], await repositories.Customers.GetByIdAsync(customers[1234].Id));
+        (await repositories.Customers.GetByIdAsync(customers[1234].Id)).ShouldBeEquivalentTo(customers[1234]);
 
         var products = await repositories.Products.GetAllAsync();
-        EntityAssert.SameRow(products[3], await repositories.Products.GetByIdAsync(products[3].Id));
+        (await repositories.Products.GetByIdAsync(products[3].Id)).ShouldBeEquivalentTo(products[3]);
 
         var orders = await repositories.Orders.GetAllAsync();
-        EntityAssert.SameRow(orders[7777], await repositories.Orders.GetByIdAsync(orders[7777].Id));
+        (await repositories.Orders.GetByIdAsync(orders[7777].Id)).ShouldBeEquivalentTo(orders[7777]);
 
         var items = await repositories.OrderItems.GetAllAsync();
-        EntityAssert.SameRow(items[15555], await repositories.OrderItems.GetByIdAsync(items[15555].Id));
+        (await repositories.OrderItems.GetByIdAsync(items[15555].Id)).ShouldBeEquivalentTo(items[15555]);
     }
 
     [Theory, MemberData(nameof(Orms))]
@@ -43,10 +61,10 @@ public class ReadTests(DatabaseFixture database)
     {
         var repositories = Repositories(orm);
 
-        Assert.Null(await repositories.Customers.GetByIdAsync(-1));
-        Assert.Null(await repositories.Products.GetByIdAsync(-1));
-        Assert.Null(await repositories.Orders.GetByIdAsync(-1));
-        Assert.Null(await repositories.OrderItems.GetByIdAsync(-1));
+        (await repositories.Customers.GetByIdAsync(-1)).ShouldBeNull();
+        (await repositories.Products.GetByIdAsync(-1)).ShouldBeNull();
+        (await repositories.Orders.GetByIdAsync(-1)).ShouldBeNull();
+        (await repositories.OrderItems.GetByIdAsync(-1)).ShouldBeNull();
     }
 
     [Theory]
@@ -57,9 +75,9 @@ public class ReadTests(DatabaseFixture database)
         var dapper = Repositories("Dapper");
         var other = Repositories(orm);
 
-        EntityAssert.SameRows(await dapper.Customers.GetAllAsync(), await other.Customers.GetAllAsync());
-        EntityAssert.SameRows(await dapper.Products.GetAllAsync(), await other.Products.GetAllAsync());
-        EntityAssert.SameRows(await dapper.Orders.GetAllAsync(), await other.Orders.GetAllAsync());
-        EntityAssert.SameRows(await dapper.OrderItems.GetAllAsync(), await other.OrderItems.GetAllAsync());
+        (await other.Customers.GetAllAsync()).ShouldBeEquivalentTo(await dapper.Customers.GetAllAsync());
+        (await other.Products.GetAllAsync()).ShouldBeEquivalentTo(await dapper.Products.GetAllAsync());
+        (await other.Orders.GetAllAsync()).ShouldBeEquivalentTo(await dapper.Orders.GetAllAsync());
+        (await other.OrderItems.GetAllAsync()).ShouldBeEquivalentTo(await dapper.OrderItems.GetAllAsync());
     }
 }
