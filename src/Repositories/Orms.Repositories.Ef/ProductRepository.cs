@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Orms.Abstractions;
 using Orms.Domain.Entities;
+using Orms.Ef;
 
-namespace Orms.Ef.Repositories;
+namespace Orms.Repositories.Ef;
 
 public class ProductRepository(OrmsDbContext context) : IRepository<Product>
 {

@@ -1,8 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Orms.Abstractions/Orms.Abstractions.csproj" />
-    <Project Path="src/Orms.Dapper/Orms.Dapper.csproj" />
     <Project Path="src/Orms.Domain/Orms.Domain.csproj" />
     <Project Path="src/Orms.Ef/Orms.Ef.csproj" />
+    <Project Path="src/Orms.InHouse/Orms.InHouse.csproj" />
+  </Folder>
+  <Folder Name="/src/Repositories/">
+    <Project Path="src/Repositories/Orms.Repositories.Dapper/Orms.Repositories.Dapper.csproj" />
+    <Project Path="src/Repositories/Orms.Repositories.Ef/Orms.Repositories.Ef.csproj" />
+    <Project Path="src/Repositories/Orms.Repositories.InHouse/Orms.Repositories.InHouse.csproj" />
   </Folder>
 </Solution>

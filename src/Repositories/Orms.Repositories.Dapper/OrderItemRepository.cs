@@ -3,7 +3,7 @@ using Orms.Abstractions;
 using Microsoft.Data.SqlClient;
 using Orms.Domain.Entities;
 
-namespace Orms.Dapper.Repositories;
+namespace Orms.Repositories.Dapper;
 
 public class OrderItemRepository(string connectionString) : IRepository<OrderItem>
 {
