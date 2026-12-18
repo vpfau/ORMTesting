@@ -5,6 +5,10 @@
     <Project Path="src/Orms.Ef/Orms.Ef.csproj" />
     <Project Path="src/Orms.InHouse/Orms.InHouse.csproj" />
   </Folder>
+  <Folder Name="/src/Tests/">
+    <Project Path="src/Tests/Orms.TestSupport/Orms.TestSupport.csproj" />
+    <Project Path="src/Tests/Orms.Tests/Orms.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/Repositories/">
     <Project Path="src/Repositories/Orms.Repositories.Dapper/Orms.Repositories.Dapper.csproj" />
     <Project Path="src/Repositories/Orms.Repositories.Ef/Orms.Repositories.Ef.csproj" />
