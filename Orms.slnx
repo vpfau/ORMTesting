@@ -8,6 +8,7 @@
   <Folder Name="/src/Tests/">
     <Project Path="src/Tests/Orms.TestSupport/Orms.TestSupport.csproj" />
     <Project Path="src/Tests/Orms.Tests/Orms.Tests.csproj" />
+    <Project Path="src/Tests/Orms.Benchmarks/Orms.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/src/Repositories/">
     <Project Path="src/Repositories/Orms.Repositories.Dapper/Orms.Repositories.Dapper.csproj" />

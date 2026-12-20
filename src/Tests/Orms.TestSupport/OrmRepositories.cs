@@ -6,7 +6,7 @@ using DapperRepos = Orms.Repositories.Dapper;
 using EfRepos = Orms.Repositories.Ef;
 using InHouseRepos = Orms.Repositories.InHouse;
 
-namespace Orms.Tests;
+namespace Orms.TestSupport;
 
 // The four repositories of one ORM. Tests pick the ORM by name and run the same checks on each.
 public sealed class OrmRepositories
