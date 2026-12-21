@@ -1,5 +1,4 @@
-using System.Data;
-using Orms.InHouse.RecordProperties;
+using System.Data.Common;
 
 namespace Orms.InHouse;
 
@@ -8,26 +7,25 @@ namespace Orms.InHouse;
 public sealed class ColumnIndex<T> where T : class
 {
     // One ordinal per init property, in the order of RecordFactory<T>.InitProperties.
-    // RecordFactory<T>.InitProperties -> index at IDataRecord
     internal int[] InitOrdinals { get; }
 
-    // Regular properties that have a column in this result set.
-    // RecordFactory<T>.SetProperties -> index at IDataRecord and its setter
-    internal (int Ordinal, SetProperty<T> Property)[] Setters { get; }
+    // One ordinal per regular property, in the order of RecordFactory<T>.SetProperties.
+    // -1 when the result set has no such column: the property is skipped.
+    internal int[] SetOrdinals { get; }
 
-    private ColumnIndex(int[] initOrdinals, (int, SetProperty<T>)[] setters)
+    private ColumnIndex(int[] initOrdinals, int[] setOrdinals)
     {
         InitOrdinals = initOrdinals;
-        Setters = setters;
+        SetOrdinals = setOrdinals;
     }
 
-    // Throws if an init property of T has no column in the record.
-    public static ColumnIndex<T> For(IDataRecord record)
+    // Throws if an init property of T has no column in the reader.
+    public static ColumnIndex<T> For(DbDataReader reader)
     {
         // column name -> index
-        var columns = new Dictionary<string, int>(record.FieldCount, StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < record.FieldCount; i++)
-            columns.TryAdd(record.GetName(i).TrimEnd(), i);
+        var columns = new Dictionary<string, int>(reader.FieldCount, StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < reader.FieldCount; i++)
+            columns.TryAdd(reader.GetName(i).TrimEnd(), i);
 
         var initProperties = RecordFactory<T>.InitProperties;
         var initOrdinals = new int[initProperties.Length];
@@ -40,13 +38,11 @@ public sealed class ColumnIndex<T> where T : class
                     $"{typeof(T).Name}.{property.Name}: the result has no column '{property.Name}'.");
         }
 
-        var setters = new List<(int, SetProperty<T>)>();
-        foreach (var property in RecordFactory<T>.SetProperties)
-        {
-            if (columns.TryGetValue(property.Name, out var ordinal))
-                setters.Add((ordinal, property));
-        }
+        var setProperties = RecordFactory<T>.SetProperties;
+        var setOrdinals = new int[setProperties.Length];
+        for (var i = 0; i < setProperties.Length; i++)
+            setOrdinals[i] = columns.GetValueOrDefault(setProperties[i].Name, -1);
 
-        return new ColumnIndex<T>(initOrdinals, setters.ToArray());
+        return new ColumnIndex<T>(initOrdinals, setOrdinals);
     }
 }

@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\Orms.Domain\Orms.Domain.csproj" />
     <ProjectReference Include="..\..\Repositories\Orms.Repositories\Orms.Repositories.csproj" />
     <ProjectReference Include="..\..\Orms.Ef\Orms.Ef.csproj" />
+    <ProjectReference Include="..\..\Orms.InHouse\Orms.InHouse.csproj" />
     <ProjectReference Include="..\..\Repositories\Orms.Repositories.Dapper\Orms.Repositories.Dapper.csproj" />
     <ProjectReference Include="..\..\Repositories\Orms.Repositories.Ef\Orms.Repositories.Ef.csproj" />
     <ProjectReference Include="..\..\Repositories\Orms.Repositories.InHouse\Orms.Repositories.InHouse.csproj" />

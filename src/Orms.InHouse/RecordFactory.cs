@@ -1,19 +1,22 @@
-using System.Data;
+using System.Data.Common;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Orms.InHouse.RecordProperties;
 
 namespace Orms.InHouse;
 
-// Creates T from an IDataRecord. Everything that depends only on T is built once, in the static constructor.
+// Creates T from a DbDataReader. Everything that depends only on T is built once, in the static constructor.
 public static class RecordFactory<T> where T : class
 {
     // ReSharper disable once StaticMemberInGenericType
     internal static readonly InitProperty[] InitProperties;
-    internal static readonly SetProperty<T>[] SetProperties;
+    internal static readonly SetProperty[] SetProperties;
 
-    // (record, ordinals) => new T { InitProp1 = Read(...), InitProp2 = Read(...) }
-    private static readonly Func<IDataRecord, int[], T> Initializer;
+    // (reader, ordinals) => new T { InitProp1 = <read column>, InitProp2 = <read column> }
+    private static readonly Func<DbDataReader, int[], T> Initializer;
+
+    // (instance, reader, ordinals) => { instance.Prop1 = <read column>; ... }
+    private static readonly Action<T, DbDataReader, int[]> Setter;
 
     static RecordFactory()
     {
@@ -23,37 +26,21 @@ public static class RecordFactory<T> where T : class
             .ToArray();
 
         InitProperties = properties.Where(IsInitOnly).Select(p => new InitProperty(p)).ToArray();
-        SetProperties = properties.Where(p => !IsInitOnly(p)).Select(p => new SetProperty<T>(p)).ToArray();
+        SetProperties = properties.Where(p => !IsInitOnly(p)).Select(p => new SetProperty(p)).ToArray();
         Initializer = InitializerCompiler<T>.Compile(InitProperties);
+        Setter = SetterCompiler<T>.Compile(SetProperties);
     }
 
     // Single row: the index is built inside. Many rows: build the index once and pass it.
-    public static T Create(IDataRecord record, ColumnIndex<T>? index = null)
+    public static T Create(DbDataReader reader, ColumnIndex<T>? index = null)
     {
-        index ??= ColumnIndex<T>.For(record);
+        index ??= ColumnIndex<T>.For(reader);
 
-        var instance = Initializer(record, index.InitOrdinals);
-
-        foreach (var (ordinal, property) in index.Setters)
-        {
-            if (record.IsDBNull(ordinal))
-            {
-                if (!property.AllowsNull)
-                    throw NullNotAllowed(property.Name);
-
-                property.Setter(instance, null);
-                continue;
-            }
-
-            property.Setter(instance, record.GetValue(ordinal));
-        }
-
+        var instance = Initializer(reader, index.InitOrdinals);
+        Setter(instance, reader, index.SetOrdinals);
         return instance;
     }
 
     private static bool IsInitOnly(PropertyInfo property) =>
         property.SetMethod!.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit));
-
-    private static InvalidOperationException NullNotAllowed(string property) =>
-        new($"{typeof(T).Name}.{property}: the column is NULL but the property does not accept null.");
 }
