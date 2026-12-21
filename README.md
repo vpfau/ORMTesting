@@ -1,33 +1,27 @@
 # ORMs comparison
 
-Educational project: the same domain model and the same SQL Server database, accessed through three ORMs.
+Testing project: the same domain model and the same SQL Server database, accessed through three ORMs.
 
 - **Entity Framework Core 11**: EF migrations are the source of truth for the schema.
 - **Dapper**: hand-written SQL, multi-mapping.
 - **In-house ORM**: a small mapper built on expression trees (`src/Orms.InHouse`). It supports `init` properties and nullability rules.
 
-All three implement the same `IRepository<T>` (`src/Orms.Abstractions`). Dapper and the in-house ORM follow the schema and never change it.
+All three implement the same read-only `IRepository<T>` (`GetByIdAsync`, `GetAllAsync`).
 
 ## Layout
 
 ```
 src/Orms.Domain          entities (Customer, Product, Order, OrderItem)
-src/Orms.Abstractions    IRepository<T>, ICustomerRepository
 src/Orms.Ef              DbContext, configurations, migrations
 src/Orms.InHouse         the in-house mapping engine
-src/Repositories/        Orms.Repositories.Dapper | .Ef | .InHouse
+src/Repositories/        Orms.Repositories (IRepository<T>), then Orms.Repositories.Dapper | .Ef | .InHouse
 src/Tests/               Orms.TestSupport, Orms.Tests, Orms.Benchmarks
 db/                      docker init scripts and seed data
 ```
 
-## Status
+## Scope
 
-| Area | Dapper | EF | In-house |
-|---|---|---|---|
-| Read: GetById, GetAll | yes | yes | yes |
-| Write, paging, GetWithOrders | yes | yes | not implemented (out of scope) |
-
-The goal of the benchmark phase is **read performance**, so writes, transactions and bulk insert are skipped for the in-house ORM.
+The goal is to compare **read performance**, so the repositories only read.
 
 ## Requirements
 
@@ -39,7 +33,6 @@ The goal of the benchmark phase is **read performance**, so writes, transactions
 make build        build the solution
 make test         run the tests (14 read tests; all 3 ORMs must return the same data)
 make bench        quick benchmark, about 2 minutes
-make bench-full   BenchmarkDotNet default job, 10-20 minutes
 ```
 
 ## Benchmark results
@@ -65,4 +58,3 @@ Observations:
 ## Next
 
 - In-house reader: avoid boxing (`DbDataReader.GetFieldValue<T>`).
-- Optional: API, React frontend, docker compose, migrator container.

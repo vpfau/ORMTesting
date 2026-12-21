@@ -4,15 +4,20 @@ Goal: compare 3 ORMs on the same domain model and database: **Entity Framework**
 
 ## Architecture
 
-- **Frontend**: React web application.
-- **Backend**: C# REST API with access to the domain model and all 3 ORMs (the ORM is selectable per request/endpoint).
-- **Database**: MSSQL (SQL Server 2022 Developer).
-- **Runtime**: frontend, backend and database all run in Docker, orchestrated by docker compose.
+A .NET solution (`Orms.slnx`) of libraries plus tests and benchmarks.
+
+- `src/Orms.Domain`: entities.
+- `src/Repositories/Orms.Repositories`: the read-only `IRepository<T>` (`GetByIdAsync`, `GetAllAsync`), implemented by every ORM.
+- `src/Orms.Ef`: `DbContext`, configurations and migrations.
+- `src/Orms.InHouse`: the in-house mapping engine.
+- `src/Repositories/`: one repository project per ORM (`Dapper`, `Ef`, `InHouse`).
+- `src/Tests/`: `Orms.TestSupport` (Testcontainers database, shared setup), `Orms.Tests` and `Orms.Benchmarks`.
+- **Database**: MSSQL (SQL Server 2022 Developer), run in Docker (docker compose for development, Testcontainers for tests and benchmarks).
 
 ## Decisions
 
 - **EF migrations are the source of truth for the schema.** Dapper and the in-house ORM follow the schema; they never change it.
-- Schema changes run as `orms_admin`, ideally from a one-shot `migrator` container. The API connects as `orms_app`.
+- Schema changes run as `orms_admin`. Data access against the compose database uses `orms_app`. Tests and benchmarks use `sa` in their own Testcontainers database.
 
 ## Database setup
 
@@ -35,5 +40,4 @@ Defined in `docker-compose.yml`, with init scripts in `db/init/`.
 ## Conventions
 
 - Keep secrets out of git: only `.env.example` is committed.
-- Commit only when asked.
 - One interface or class per file, named after the type. Exception: an interface and its base class implementation may share a file.

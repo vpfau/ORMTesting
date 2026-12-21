@@ -40,7 +40,7 @@ internal static class InitializerCompiler<T> where T : class
 
         return (TValue)record.GetValue(ordinal);
     }
-    
+
     private static InvalidOperationException NullNotAllowed(string property) =>
         new($"{typeof(T).Name}.{property}: the column is NULL but the property does not accept null.");
 }

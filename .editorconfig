@@ -1,0 +1,6 @@
+root = true
+
+[*.cs]
+# Expression-bodied members: "=>" ends the signature line, the expression goes on the next line.
+resharper_csharp_wrap_before_arrow_with_expressions = false
+resharper_csharp_keep_existing_expr_member_arrangement = false
