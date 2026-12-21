@@ -1,6 +1,5 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
-using Orms.Abstractions;
 using Orms.InHouse;
 
 namespace Orms.Repositories.InHouse;
@@ -34,9 +33,4 @@ public abstract class Repository<T>(string connectionString) : IRepository<T> wh
 
         return result;
     }
-
-    public Task<List<T>> GetAllAsync(int skip, int take) => throw new NotImplementedException();
-    public Task CreateAsync(T entity) => throw new NotImplementedException();
-    public Task<bool> UpdateAsync(T entity) => throw new NotImplementedException();
-    public Task<bool> DeleteAsync(int id) => throw new NotImplementedException();
 }

@@ -7,12 +7,12 @@ namespace Orms.Tests;
 // The same read operations on every ORM. The seed data: 10000 customers, 25 products, 15000 orders, 30000 items.
 public class ReadTests(DatabaseFixture database)
 {
-    public static TheoryData<string> Orms => new(OrmRepositories.Names);
+    public static TheoryData<OrmRepositories.Orm> Orms => new(Enum.GetValues<OrmRepositories.Orm>());
 
-    private OrmRepositories Repositories(string orm) => OrmRepositories.Create(orm, database.ConnectionString);
+    private OrmRepositories Repositories(OrmRepositories.Orm orm) => OrmRepositories.Create(orm, database.ConnectionString);
 
     [Theory, MemberData(nameof(Orms))]
-    public async Task GetAll_ReturnsAllSeededRows(string orm)
+    public async Task GetAll_ReturnsAllSeededRows(OrmRepositories.Orm orm)
     {
         var repositories = Repositories(orm);
 
@@ -23,7 +23,7 @@ public class ReadTests(DatabaseFixture database)
     }
 
     [Theory, MemberData(nameof(Orms))]
-    public async Task GetAll_ReturnsKnownSeedRows(string orm)
+    public async Task GetAll_ReturnsKnownSeedRows(OrmRepositories.Orm orm)
     {
         var repositories = Repositories(orm);
 
@@ -40,7 +40,7 @@ public class ReadTests(DatabaseFixture database)
     }
 
     [Theory, MemberData(nameof(Orms))]
-    public async Task GetById_ReturnsTheSameRowAsGetAll(string orm)
+    public async Task GetById_ReturnsTheSameRowAsGetAll(OrmRepositories.Orm orm)
     {
         var repositories = Repositories(orm);
 
@@ -58,7 +58,7 @@ public class ReadTests(DatabaseFixture database)
     }
 
     [Theory, MemberData(nameof(Orms))]
-    public async Task GetById_MissingId_ReturnsNull(string orm)
+    public async Task GetById_MissingId_ReturnsNull(OrmRepositories.Orm orm)
     {
         var repositories = Repositories(orm);
 
@@ -69,11 +69,11 @@ public class ReadTests(DatabaseFixture database)
     }
 
     [Theory]
-    [InlineData("Ef")]
-    [InlineData("InHouse")]
-    public async Task GetAll_ReturnsTheSameDataAsDapper(string orm)
+    [InlineData(OrmRepositories.Orm.Ef)]
+    [InlineData(OrmRepositories.Orm.InHouse)]
+    public async Task GetAll_ReturnsTheSameDataAsDapper(OrmRepositories.Orm orm)
     {
-        var dapper = Repositories("Dapper");
+        var dapper = Repositories(OrmRepositories.Orm.Dapper);
         var other = Repositories(orm);
 
         (await other.Customers.GetAllAsync()).ShouldBeEquivalentTo(await dapper.Customers.GetAllAsync());

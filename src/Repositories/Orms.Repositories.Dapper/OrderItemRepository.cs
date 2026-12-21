@@ -1,5 +1,4 @@
 using Dapper;
-using Orms.Abstractions;
 using Microsoft.Data.SqlClient;
 using Orms.Domain.Entities;
 

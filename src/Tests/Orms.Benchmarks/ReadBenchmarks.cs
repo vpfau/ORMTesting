@@ -11,12 +11,14 @@ public class ReadBenchmarks
 {
     private OrmRepositories _repositories = null!;
 
-    [Params("Dapper", "Ef", "InHouse")]
-    public string Orm { get; set; } = "";
+    [Params(
+        OrmRepositories.Orm.Dapper,
+        OrmRepositories.Orm.Ef,
+        OrmRepositories.Orm.InHouse)]
+    public OrmRepositories.Orm Orm { get; set; }
 
     [GlobalSetup]
-    public void Setup() => _repositories = OrmRepositories.Create(
-        Orm, Environment.GetEnvironmentVariable("ORMS_BENCH_CONNECTION")!);
+    public void Setup() => _repositories = OrmRepositories.Create(Orm, Environment.GetEnvironmentVariable("ORMS_BENCH_CONNECTION")!);
 
     [Benchmark] public Task<List<Customer>> GetAllCustomers() => _repositories.Customers.GetAllAsync();      // 10,000 rows
     [Benchmark] public Task<List<Product>> GetAllProducts() => _repositories.Products.GetAllAsync();         // 25 rows

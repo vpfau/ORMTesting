@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Orms.Domain\Orms.Domain.csproj" />
-    <ProjectReference Include="..\..\Orms.Abstractions\Orms.Abstractions.csproj" />
+    <ProjectReference Include="..\Orms.Repositories\Orms.Repositories.csproj" />
     <ProjectReference Include="..\..\Orms.InHouse\Orms.InHouse.csproj" />
   </ItemGroup>
 
